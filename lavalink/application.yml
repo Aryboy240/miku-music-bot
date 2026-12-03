@@ -1,0 +1,74 @@
+# Lavalink: the audio server Miku hands tracks to. Secrets come from ../.env via docker-compose.
+server:
+  port: 2333
+  address: 0.0.0.0
+
+lavalink:
+  plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      snapshot: false
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
+      snapshot: false
+  server:
+    password: "${LAVALINK_PASSWORD}"
+    sources:
+      youtube: false # replaced by the youtube-plugin below
+      bandcamp: true
+      soundcloud: true
+      twitch: true
+      vimeo: true
+      http: true
+      local: false
+    bufferDurationMs: 400
+    frameBufferDurationMs: 5000
+    youtubePlaylistLoadLimit: 10 # pages of 100 (1000 songs; the bot says when a playlist hits this)
+    playerUpdateInterval: 5
+    youtubeSearchEnabled: true
+    soundcloudSearchEnabled: true
+    gc-warnings: true
+    # The bot's /yt links answer once yt-dlp has downloaded the song (usually ~8s, sometimes much longer)
+    timeouts:
+      connectTimeoutMs: 10000
+      connectionRequestTimeoutMs: 10000
+      socketTimeoutMs: 120000
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    clients:
+      - MUSIC
+      - ANDROID_VR
+      - WEB
+      - WEBEMBEDDED
+  lavasrc:
+    # Spotify links are read for their song details, then the same song is found on YouTube.
+    # No Spotify API keys: everything goes through the web-player API (see spotify-tokener in docker-compose.yml)
+    providers:
+      - "ytsearch:\"%ISRC%\""
+      - "ytsearch:%QUERY%"
+    sources:
+      spotify: true
+      applemusic: false
+      deezer: false
+      youtube: false
+    spotify:
+      countryCode: "GB"
+      playlistLoadLimit: 10 # pages of 100 (1000 songs)
+      albumLoadLimit: 6
+      resolveArtistsInSearch: true
+      localFiles: false
+      # Playlists, albums and artists go through Spotify's web-player API with anonymous tokens from spotify-tokener
+      preferPartnerApi: true
+      customTokenEndpoint: "http://spotify-tokener:8080/api/token"
+
+metrics:
+  prometheus:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    lavalink: INFO

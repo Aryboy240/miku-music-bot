@@ -1,0 +1,40 @@
+name: miku
+
+services:
+  lavalink:
+    image: ghcr.io/lavalink-devs/lavalink:4.2.2
+    container_name: miku-lavalink
+    restart: unless-stopped
+    depends_on:
+      - spotify-tokener
+    environment:
+      _JAVA_OPTIONS: -Xmx1G
+      LAVALINK_PASSWORD: ${LAVALINK_PASSWORD}
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+      - ./lavalink/plugins:/opt/Lavalink/plugins
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --header=\"Authorization: $$LAVALINK_PASSWORD\" http://localhost:2333/version || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Anonymous Spotify web-player tokens, so LavaSrc can load songs/playlists/albums/artists (runs a headless Chrome)
+  spotify-tokener:
+    image: ghcr.io/topi314/spotify-tokener:master
+    container_name: miku-spotify-tokener
+    restart: unless-stopped
+
+  bot:
+    build: ./bot
+    container_name: miku-bot
+    restart: unless-stopped
+    depends_on:
+      lavalink:
+        condition: service_healthy
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
+      LAVALINK_HOST: lavalink
+      LAVALINK_PORT: 2333
+      LAVALINK_PASSWORD: ${LAVALINK_PASSWORD}
