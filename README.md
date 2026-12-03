@@ -22,6 +22,7 @@ Built with TypeScript, [discord.js](https://discord.js.org) and [Lavalink](https
   - `/volume`;
   - `/filter` effects (bass boost, nightcore, vaporwave, 8D, karaoke);
   - `/lyrics` from [LRCLIB](https://lrclib.net).
+- **Join sound**: plays a short clip when Miku joins a call, like Nitro join sounds, then starts the song (see [Join sound](#join-sound)).
 - **Tidy behaviour**:
   - only people in the bot's voice channel can control it (or anyone with *Manage Server*);
   - leaves 3 minutes after the queue ends or the channel empties;
@@ -84,6 +85,20 @@ The next song in the queue is downloaded while the current one plays, so songs r
    The slash commands register themselves in every server the bot is in, and appear straight away.
 
 **Updating:** run `docker compose pull && docker compose up -d --build`.
+
+### Join sound
+
+To have Miku play a clip when it joins a voice channel:
+
+1. Put an audio file named `intro.mp3` in the `sounds` folder. `.ogg`, `.wav`, `.m4a`, `.webm` and `.flac` also work.
+2. That's it. Miku picks it up on its next join, with no restart needed.
+
+Tips:
+- The first song downloads while the clip plays, so the clip doesn't add to the wait.
+- Keep it to a few seconds.
+- Start the file with about 0.8s of silence. Discord's audio connection takes a moment to come up, and anything earlier gets cut off.
+
+No clip is included in this repo. Use one you have the rights to; without one, Miku goes straight to the song.
 
 ## Commands
 

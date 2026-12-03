@@ -23,7 +23,7 @@ export const parseTime = (text: string) => {
   return parts.reduce((acc, p) => acc * 60 + p, 0) * 1000;
 };
 
-const bar = (pos: number, dur: number, size = 12) => { // wider wraps onto two lines on phones
+const bar = (pos: number, dur: number, size = 10) => { // own line, short enough for phones next to the artwork
   const at = dur > 0 ? Math.min(size - 1, Math.floor((pos / dur) * size)) : 0;
   return "▬".repeat(at) + "🔘" + "▬".repeat(size - at - 1);
 };
@@ -61,7 +61,7 @@ export function panel(player: Player) {
     .setThumbnail(t.info.artworkUrl || null)
     .setDescription(
       `**${t.info.author.replace(/ - Topic$/, "")}**\n\n` + // YouTube's auto-generated "Artist - Topic" channels
-        (t.info.isStream ? "🔴 Live" : `\`${fmt(pos)}\` ${bar(pos, t.info.duration)} \`${fmt(t.info.duration)}\``)
+        (t.info.isStream ? "🔴 Live" : `${bar(pos, t.info.duration)}\n\`${fmt(pos)} / ${fmt(t.info.duration)}\``)
     )
     .addFields(
       { name: "Requested by", value: requester(t) ? `<@${requester(t)}>` : "—", inline: true },

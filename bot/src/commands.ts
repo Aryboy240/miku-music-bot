@@ -6,6 +6,7 @@ import type { Player, RepeatMode, Track, UnresolvedQuery, UnresolvedTrack } from
 import { COLOR, fmt, info, lengthOf, panel, parseTime, queuePage, trackLink, type Requester } from "./ui.js";
 import { isSoundCloud, loadSoundCloud, SOUNDCLOUD_SET_LIMIT } from "./soundcloud.js";
 import { viaYtDlp, warm } from "./youtube.js";
+import { introTrack } from "./intro.js";
 
 const URL_RE = /^https?:\/\//i;
 
@@ -108,7 +109,8 @@ async function play(client: Client, i: ChatInputCommandInteraction, next: boolea
     const why = res.exception?.message ? `\n-# ${res.exception.message.slice(0, 200)}` : "";
     return i.editReply(info(`Couldn't find anything for **${query.slice(0, 100)}**.${why}`));
   }
-  if (!player.connected) await player.connect();
+  const joining = !player.connected;
+  if (joining) await player.connect();
 
   // YouTube/Spotify results are played through yt-dlp (see youtube.ts)
   const queued = (t: Track | UnresolvedTrack) => {
@@ -119,6 +121,9 @@ async function play(client: Client, i: ChatInputCommandInteraction, next: boolea
   const tracks = (res.loadType === "playlist" ? res.tracks : [res.tracks[0]]).map(queued);
   const startsNow = !player.queue.current;
   await player.queue.add(tracks, next ? 0 : undefined);
+  // Join sound first (see intro.ts); the first song downloads while it plays
+  const intro = joining && startsNow ? await introTrack(player) : null;
+  if (intro) await player.queue.add(intro, 0);
   if (!player.playing && !player.paused) await player.play();
   warm(client.lavalink, player.queue.tracks[0]?.info.uri); // download the next song now, not when it's due
 

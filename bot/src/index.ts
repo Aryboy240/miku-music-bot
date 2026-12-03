@@ -5,6 +5,7 @@ import { info, panel, trackLink } from "./ui.js";
 import { startWeb } from "./web.js";
 import { pruneCache } from "./soundcloud.js";
 import { warm } from "./youtube.js";
+import { isIntro } from "./intro.js";
 
 declare module "discord.js" {
   interface Client { lavalink: LavalinkManager }
@@ -50,8 +51,12 @@ const refreshPanel = (p: Player) => {
 };
 
 client.lavalink.on("trackStart", async (player, track) => {
-  await dropPanel(player.guildId);
   warm(client.lavalink, player.queue.tracks[0]?.info.uri);
+  // The join sound gets no panel and isn't a "previous" song to go back to
+  if (isIntro(track)) return;
+  const introAt = player.queue.previous.findIndex((t) => isIntro(t));
+  if (introAt >= 0) player.queue.previous.splice(introAt, 1);
+  await dropPanel(player.guildId);
   const channel = textChannel(player);
   if (!channel || !track) return;
   const message = await channel.send(panel(player)).catch(() => null);

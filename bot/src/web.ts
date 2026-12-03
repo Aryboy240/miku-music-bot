@@ -5,8 +5,9 @@ import { stat } from "node:fs/promises";
 import type { LavalinkManager } from "lavalink-client";
 import { cachedFile } from "./soundcloud.js";
 import { youtubeFile } from "./youtube.js";
+import { introFile } from "./intro.js";
 
-const MIME: Record<string, string> = { webm: "audio/webm", m4a: "audio/mp4", mp4: "audio/mp4", mp3: "audio/mpeg", opus: "audio/ogg", ogg: "audio/ogg" };
+const MIME: Record<string, string> = { webm: "audio/webm", m4a: "audio/mp4", mp4: "audio/mp4", mp3: "audio/mpeg", opus: "audio/ogg", ogg: "audio/ogg", wav: "audio/wav", flac: "audio/flac" };
 
 // Serve a file with Range support, so Lavalink can seek
 async function serveFile(req: IncomingMessage, res: ServerResponse, file: string) {
@@ -33,6 +34,10 @@ export function startWeb(lavalink: LavalinkManager, port = 8090) {
       const yt = /^\/(yt|ytq)\/([\w-]+)$/.exec(url.pathname);
       if (yt) return await serveFile(req, res, await youtubeFile(lavalink, yt[1] as "yt" | "ytq", yt[2]));
       if (url.pathname.startsWith("/sc/")) return await serveFile(req, res, await cachedFile(decodeURIComponent(url.pathname.slice(4))));
+      if (url.pathname === "/intro") {
+        const file = await introFile();
+        return file ? await serveFile(req, res, file) : res.writeHead(404).end();
+      }
       if (url.pathname === "/health") return res.writeHead(200).end("ok");
       res.writeHead(404).end();
     } catch (e) {
