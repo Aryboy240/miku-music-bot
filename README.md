@@ -88,17 +88,19 @@ The next song in the queue is downloaded while the current one plays, so songs r
 
 ### Join sound
 
-To have Miku play a clip when it joins a voice channel:
+When Miku joins a voice channel it plays `sounds/intro.mp3`, then starts the song. The first song downloads while the clip plays, so it doesn't add to the wait.
 
-1. Put an audio file named `intro.mp3` in the `sounds` folder. `.ogg`, `.wav`, `.m4a`, `.webm` and `.flac` also work.
-2. That's it. Miku picks it up on its next join, with no restart needed.
+**The included clip:** a short three-note chime, synthesised from scratch with ffmpeg. It's original, so it's covered by this repo's MIT licence.
+
+**Using your own clip** (a Miku voice line, for example):
+1. Replace `sounds/intro.mp3`. `.ogg`, `.wav`, `.m4a`, `.webm` and `.flac` also work, as long as the file is named `intro`.
+2. Miku picks it up on its next join, with no restart needed.
 
 Tips:
-- The first song downloads while the clip plays, so the clip doesn't add to the wait.
 - Keep it to a few seconds.
 - Start the file with about 0.8s of silence. Discord's audio connection takes a moment to come up, and anything earlier gets cut off.
-
-No clip is included in this repo. Use one you have the rights to; without one, Miku goes straight to the song.
+- Only use a clip you have the rights to.
+- To turn the join sound off, delete the file.
 
 ## Commands
 

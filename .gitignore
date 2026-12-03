@@ -2,5 +2,3 @@
 node_modules/
 dist/
 lavalink/plugins/
-sounds/*
-!sounds/.gitkeep
